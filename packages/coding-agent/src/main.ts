@@ -368,13 +368,16 @@ function buildSessionOptions(
 	const diagnostics: AgentSessionRuntimeDiagnostic[] = [];
 	let cliThinkingFromModel = false;
 
-	// Model from CLI
+	// Model from CLI or env var
 	// - supports --provider <name> --model <pattern>
 	// - supports --model <provider>/<pattern>
-	if (parsed.model) {
+	// - supports PI_MODEL and PI_PROVIDER env vars (CLI args take precedence)
+	const cliModel = parsed.model || process.env.PI_MODEL?.trim();
+	const cliProvider = parsed.provider || process.env.PI_PROVIDER?.trim();
+	if (cliModel) {
 		const resolved = resolveCliModel({
-			cliProvider: parsed.provider,
-			cliModel: parsed.model,
+			cliProvider,
+			cliModel,
 			cliThinking: parsed.thinking,
 			modelRuntime,
 		});
